@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Reflection Tree</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+  :root {
+    --bg:#0e0f11;--surface:#16181c;--border:#2a2d35;--text:#e8e9ec;
+    --muted:#6b7280;--accent:#a78bfa;--green:#6ee7b7;--yellow:#fcd34d;--red:#f87171;
+    --ax1:#818cf8;--ax2:#34d399;--ax3:#fb923c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .shell{width:100%;max-width:660px}
+  .progress-track{display:flex;gap:5px;margin-bottom:36px}
+  .ps{flex:1;height:3px;border-radius:2px;background:var(--border);transition:background .4s}
+  .ps.done{background:var(--accent)}
+  .ps.active{background:var(--accent);opacity:.45}
+  .axis-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin-bottom:10px;display:flex;align-items:center;gap:7px}
+  .ax-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+  .locus .ax-dot{background:var(--ax1)}.orientation .ax-dot{background:var(--ax2)}.radius .ax-dot{background:var(--ax3)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;
+    animation:fu .35s ease both}
+  @keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .qtext{font-family:'DM Serif Display',serif;font-size:21px;line-height:1.48;margin-bottom:30px;white-space:pre-line}
+  .options{display:flex;flex-direction:column;gap:9px}
+  .obtn{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 18px;
+    color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:300;text-align:left;
+    cursor:pointer;transition:border-color .2s,background .2s,transform .15s;line-height:1.45}
+  .obtn:hover{border-color:var(--accent);background:rgba(167,139,250,.07);transform:translateX(4px)}
+  .rtext{font-size:15px;line-height:1.8;color:#c4c9d4;white-space:pre-line;margin-bottom:30px}
+  .rtext em{color:var(--text);font-style:italic}
+  .btext{font-family:'DM Serif Display',serif;font-style:italic;font-size:18px;color:var(--muted);
+    line-height:1.55;margin-bottom:28px;white-space:pre-line}
+  .cbtn{background:transparent;border:1px solid var(--accent);border-radius:8px;padding:12px 24px;
+    color:var(--accent);font-family:'DM Sans',sans-serif;font-size:13px;letter-spacing:.04em;cursor:pointer;
+    transition:background .2s,color .2s}
+  .cbtn:hover{background:var(--accent);color:var(--bg)}
+  .sum-icon{font-size:30px;margin-bottom:14px}
+  .stext{font-size:15px;line-height:1.85;color:#c4c9d4;white-space:pre-line;margin-bottom:28px}
+  .score-bar{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .chip{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted);letter-spacing:.05em}
+  .chip.pos{border-color:var(--green);color:var(--green)}.chip.neg{border-color:var(--red);color:var(--red)}.chip.neu{border-color:var(--yellow);color:var(--yellow)}
+  .path-taken{border-top:1px solid var(--border);margin-top:28px;padding-top:22px}
+  .path-taken h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .pi{padding-left:12px;border-left:2px solid var(--border);margin-bottom:11px}
+  .pi-ax{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .pi-ans{font-size:13px;color:var(--text)}
+  .rbtn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:11px 22px;
+    color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;
+    transition:border-color .2s,color .2s;margin-top:14px}
+  .rbtn:hover{border-color:var(--text);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="progress-track" id="bar"></div>
+  <div id="app"></div>
+</div>
+<script>
+const T={
+  start:"START",
+  sig:{locus:{internal:1,external:-1,mixed:0},orientation:{contribution:1,entitlement:-1,mixed:0},radius:{wide:1,other:1,proximate:0,self:-1}},
+  nodes:{
+    START:{id:"START",type:"question",axis:null,tag:"Welcome",
+      text:"Welcome back.\n\nBefore you close the day — one honest look at it.\n\nHow would you describe today in a single word?",
+      opts:[{l:"Productive",v:"productive",nx:"A1_Q1"},{l:"Draining",v:"draining",nx:"A1_Q1"},{l:"Frustrating",v:"frustrating",nx:"A1_Q1"},{l:"Just okay",v:"okay",nx:"A1_Q1"}],
+      sk:"START.mood"},
+    A1_Q1:{id:"A1_Q1",type:"question",axis:"locus",
+      text:"When something didn't go as planned today, what was your first instinct?",
+      opts:[
+        {l:"I looked at what I could have done differently",sg:"internal",nx:"A1_Q2"},
+        {l:"I felt blocked by things outside my control",sg:"external",nx:"A1_Q2"},
+        {l:"I found a workaround and kept moving",sg:"internal",nx:"A1_Q2"},
+        {l:"I waited to see if the situation would sort itself out",sg:"external",nx:"A1_Q2"}
+      ],sk:"A1_Q1",sax:"locus"},
+    A1_Q2:{id:"A1_Q2",type:"question",axis:"locus",
+      text:"Think of the moment today where you felt least in control.\n\nLooking back — was there a choice available to you, even a small one?",
+      opts:[
+        {l:"Yes — I can see it now, even if I didn't then",sg:"internal",nx:"A1_DECISION"},
+        {l:"Maybe — but I'm not sure it would have changed anything",sg:"mixed",nx:"A1_DECISION"},
+        {l:"No — the situation was genuinely out of my hands",sg:"external",nx:"A1_DECISION"}
+      ],sk:"A1_Q2",sax:"locus"},
+    A1_DECISION:{id:"A1_DECISION",type:"decision",axis:"locus",br:{internal:"A1_R_INTERNAL",external:"A1_R_EXTERNAL"}},
+    A1_R_INTERNAL:{id:"A1_R_INTERNAL",type:"reflection",axis:"locus",
+      text:"You noticed your hand on the wheel today — even when the road was rough.\n\nThat kind of awareness isn't passive. It's what makes adaptation possible. What you can name, you can navigate.",nx:"A1_BR"},
+    A1_R_EXTERNAL:{id:"A1_R_EXTERNAL",type:"reflection",axis:"locus",
+      text:"Today felt like something that happened *to* you, more than something you moved *through*. That's an honest observation — not a verdict.\n\nOne question to sit with: was there any moment, however small, where a different choice was yours to make?",nx:"A1_BR"},
+    A1_BR:{id:"A1_BR",type:"bridge",text:"From *how you responded* —\nto *what you brought*.",nx:"A2_Q1"},
+    A2_Q1:{id:"A2_Q1",type:"question",axis:"orientation",
+      text:"Which moment from today feels most like *you* when you look back at it?",
+      opts:[
+        {l:"I helped someone with something that wasn't my job",sg:"contribution",nx:"A2_Q2"},
+        {l:"I made sure my own work was solid before thinking about anything else",sg:"mixed",nx:"A2_Q2"},
+        {l:"I felt the effort I put in wasn't acknowledged the way it deserved to be",sg:"entitlement",nx:"A2_Q2"},
+        {l:"I did something extra without anyone asking or noticing",sg:"contribution",nx:"A2_Q2"}
+      ],sk:"A2_Q1",sax:"orientation"},
+    A2_Q2:{id:"A2_Q2",type:"question",axis:"orientation",
+      text:"At the end of today, what occupied your mind more?",
+      opts:[
+        {l:"What I contributed — problems solved, people helped",sg:"contribution",nx:"A2_DECISION"},
+        {l:"What I received — or didn't receive — in feedback, credit, support",sg:"entitlement",nx:"A2_DECISION"},
+        {l:"Both, about equally",sg:"mixed",nx:"A2_DECISION"}
+      ],sk:"A2_Q2",sax:"orientation"},
+    A2_DECISION:{id:"A2_DECISION",type:"decision",axis:"orientation",br:{contribution:"A2_R_CONTRIBUTION",entitlement:"A2_R_ENTITLEMENT"}},
+    A2_R_CONTRIBUTION:{id:"A2_R_CONTRIBUTION",type:"reflection",axis:"orientation",
+      text:"You gave something today that didn't require anyone to notice. That's not naivety — it's the kind of contribution that compounds quietly.\n\nPeople who operate this way don't just do good work. They raise the quality of the work around them.",nx:"A2_BR"},
+    A2_R_ENTITLEMENT:{id:"A2_R_ENTITLEMENT",type:"reflection",axis:"orientation",
+      text:"Today your attention pulled toward what you were owed — credit, recognition, fairness. That's human, especially on hard days.\n\nA useful reframe: the days when recognition feels most absent are often the days when giving something freely has the largest effect on how *you* feel about the work.",nx:"A2_BR"},
+    A2_BR:{id:"A2_BR",type:"bridge",text:"From *what you gave* —\nto *who you touched*.",nx:"A3_Q1"},
+    A3_Q1:{id:"A3_Q1",type:"question",axis:"radius",
+      text:"When you picture today's biggest challenge — who else is in that picture?",
+      opts:[
+        {l:"No one else — it was mine to carry alone",sg:"self",nx:"A3_Q2"},
+        {l:"My team — we shared the weight",sg:"proximate",nx:"A3_Q2"},
+        {l:"A specific colleague who had it harder than I did",sg:"other",nx:"A3_Q2"},
+        {l:"The customer or end-user we're ultimately serving",sg:"wide",nx:"A3_Q2"}
+      ],sk:"A3_Q1",sax:"radius"},
+    A3_Q2:{id:"A3_Q2",type:"question",axis:"radius",
+      text:"Did you do anything today — even something small — that made someone else's day a little easier?",
+      opts:[
+        {l:"Yes, intentionally — I made time for it",sg:"wide",nx:"A3_DECISION"},
+        {l:"Yes, but it happened in passing, not by design",sg:"proximate",nx:"A3_DECISION"},
+        {l:"Not really — I was heads-down on my own work",sg:"self",nx:"A3_DECISION"},
+        {l:"I didn't think about it in those terms today",sg:"self",nx:"A3_DECISION"}
+      ],sk:"A3_Q2",sax:"radius"},
+    A3_DECISION:{id:"A3_DECISION",type:"decision",axis:"radius",br:{wide:"A3_R_WIDE",narrow:"A3_R_NARROW"}},
+    A3_R_WIDE:{id:"A3_R_WIDE",type:"reflection",axis:"radius",
+      text:"You held more than just your own corner today. You thought past yourself — to your team, your colleagues, or the people your work ultimately serves.\n\nMaslow called this self-transcendence: not the loss of self, but the expansion of what self cares about. That's not sacrifice. It's the direction in which meaning lives.",nx:"SUM_DEC"},
+    A3_R_NARROW:{id:"A3_R_NARROW",type:"reflection",axis:"radius",
+      text:"Today your frame stayed close — your tasks, your challenges, your experience of the day. Sometimes the work demands that. It's not selfishness.\n\nBut here's a small experiment for tomorrow: notice one moment where someone near you needs something small. See how that changes how the day feels from the inside.",nx:"SUM_DEC"},
+    SUM_DEC:{id:"SUM_DEC",type:"decision",axis:null,br:{sp:"SUMMARY_VEC",mid:"SUMMARY_MID",sn:"SUMMARY_EXT"}},
+    SUMMARY_VEC:{id:"SUMMARY_VEC",type:"summary",icon:"✦",
+      text:"Today's shape:\n\n▸ You saw your agency — even where things were imperfect.\n▸ You gave something, without needing it recognized.\n▸ You held space for more than just your own experience.\n\nThat's not a perfect day. It's a directed one. The kind that compounds.\n\nClose the laptop. You showed up.",nx:null},
+    SUMMARY_MID:{id:"SUMMARY_MID",type:"summary",icon:"◈",
+      text:"Today's shape:\n\nSome moments of agency, some of drift. Some giving, some watching what you received. A frame that touched others at points, pulled inward at others.\n\nThat's an honest day. Most are. The question isn't whether today was perfect — it's whether tomorrow's version of you remembers what felt right in the moments that were.",nx:null},
+    SUMMARY_EXT:{id:"SUMMARY_EXT",type:"summary",icon:"◇",
+      text:"Today's shape:\n\nIt was a day where things felt beyond you — where the ledger felt unbalanced, where the frame stayed close.\n\nThat's worth naming. Not to judge it, but because you can't navigate from where you aren't. You know where today landed. That awareness — right now, at the end of the day — is not a small thing.\n\nTomorrow is a new path through the tree.",nx:null}
+  }
+};
+
+const AXES={locus:"Axis 1 · Locus",orientation:"Axis 2 · Orientation",radius:"Axis 3 · Radius"};
+const S={cur:T.start,sc:{locus:0,orientation:0,radius:0},hist:[],step:0};
+
+function sig(ax,sg){const m=T.sig[ax];if(m&&m[sg]!==undefined)S.sc[ax]+=m[sg];}
+function dec(n){
+  if(!n.axis){
+    const tot=S.sc.locus+S.sc.orientation+S.sc.radius;
+    if(tot>=4)return n.br.sp;if(tot>=0)return n.br.mid;return n.br.sn;
+  }
+  const sc=S.sc[n.axis];
+  if(sc>=1)return n.br.internal||n.br.contribution||n.br.wide;
+  return n.br.external||n.br.entitlement||n.br.narrow;
+}
+function prog(){
+  const b=document.getElementById('bar');b.innerHTML='';
+  for(let i=0;i<9;i++){const s=document.createElement('div');s.className='ps'+(i<S.step?' done':i===S.step?' active':'');b.appendChild(s);}
+}
+function fmt(t){return t.replace(/\*(.*?)\*/g,'<em>$1</em>')}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}
+
+function render(id){
+  const n=T.nodes[id];if(!n)return;
+  S.cur=id;prog();
+  if(n.type==='decision'){render(dec(n));return;}
+  const app=document.getElementById('app');
+  let h='';
+  const axCls=n.axis?n.axis:'';
+  if(n.axis&&AXES[n.axis])h+=`<div class="axis-label ${axCls}"><div class="ax-dot"></div>${AXES[n.axis]}</div>`;
+  h+='<div class="card">';
+
+  if(n.type==='question'){
+    h+=`<div class="tag">Reflection prompt</div><div class="qtext">${fmt(n.text)}</div><div class="options">`;
+    n.opts.forEach(o=>h+=`<button class="obtn" data-sg="${o.sg||''}" data-nx="${o.nx}" data-lbl="${esc(o.l)}">${o.l}</button>`);
+    h+='</div>';
+  } else if(n.type==='reflection'){
+    h+=`<div class="tag">Insight</div><div class="rtext">${fmt(n.text)}</div><button class="cbtn" data-nx="${n.nx}">Continue →</button>`;
+  } else if(n.type==='bridge'){
+    h+=`<div class="btext">${fmt(n.text)}</div><button class="cbtn" data-nx="${n.nx}">Continue →</button>`;
+  } else if(n.type==='summary'){
+    const tot=S.sc.locus+S.sc.orientation+S.sc.radius;
+    h+=`<div class="sum-icon">${n.icon}</div><div class="tag">End of day</div><div class="stext">${n.text}</div>`;
+    h+='<div class="score-bar">';
+    ['locus','orientation','radius'].forEach(ax=>{
+      const v=S.sc[ax];const cl=v>0?'pos':v<0?'neg':'neu';
+      h+=`<span class="chip ${cl}">${ax.charAt(0).toUpperCase()+ax.slice(1)} ${v>0?'+':''}${v}</span>`;
+    });
+    h+=`<span class="chip neu">Total ${tot>0?'+':''}${tot}</span></div>`;
+    if(S.hist.length){
+      h+='<div class="path-taken"><h3>Your path through the tree</h3>';
+      S.hist.forEach(x=>h+=`<div class="pi"><div class="pi-ax">${x.ax||'Opener'}</div><div class="pi-ans">${x.ans}</div></div>`);
+      h+='</div>';
+    }
+    h+='<button class="rbtn" id="rst">Start again ↺</button>';
+  }
+  h+='</div>';
+  app.innerHTML=h;
+
+  document.querySelectorAll('.obtn').forEach(b=>b.addEventListener('click',()=>{
+    const nd=T.nodes[S.cur];
+    if(b.dataset.sg&&nd.sax)sig(nd.sax,b.dataset.sg);
+    S.hist.push({ax:nd.axis?AXES[nd.axis]:null,ans:b.dataset.lbl});
+    S.step++;render(b.dataset.nx);
+  }));
+  document.querySelectorAll('.cbtn').forEach(b=>b.addEventListener('click',()=>{S.step++;render(b.dataset.nx);}));
+  const rst=document.getElementById('rst');
+  if(rst)rst.addEventListener('click',()=>{S.cur=T.start;S.sc={locus:0,orientation:0,radius:0};S.hist=[];S.step=0;render(T.start);});
+}
+render(T.start);
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "title": "The Daily Reflection Tree",
+    "version": "1.0",
+    "axes": ["locus", "orientation", "radius"],
+    "description": "A deterministic end-of-day reflection tool walking an employee through Locus of Control, Contribution Orientation, and Radius of Concern."
+  },
+
+  "signals": {
+    "locus":       { "internal": 1, "external": -1, "mixed": 0 },
+    "orientation": { "contribution": 1, "entitlement": -1, "mixed": 0 },
+    "radius":      { "wide": 1, "other": 1, "proximate": 0, "self": -1 }
+  },
+
+  "summary_routing": {
+    "strong_positive": "total_score >= 4",
+    "mixed":           "total_score >= 0 and total_score < 4",
+    "strong_negative": "total_score < 0"
+  },
+
+  "start_node": "START",
+
+  "nodes": {
+
+    "START": {
+      "id": "START",
+      "type": "question",
+      "axis": null,
+      "text": "Welcome back. Before you close the day — one honest look at it.\n\nHow would you describe today in a single word?",
+      "options": [
+        { "label": "Productive",  "value": "productive",  "next": "A1_Q1" },
+        { "label": "Draining",    "value": "draining",    "next": "A1_Q1" },
+        { "label": "Frustrating", "value": "frustrating", "next": "A1_Q1" },
+        { "label": "Just okay",   "value": "okay",        "next": "A1_Q1" }
+      ],
+      "stores_as": "START.mood"
+    },
+
+    "A1_Q1": {
+      "id": "A1_Q1",
+      "type": "question",
+      "axis": "locus",
+      "text": "When something didn't go as planned today, what was your first instinct?",
+      "options": [
+        { "label": "I looked at what I could have done differently",         "value": "internal_reflect", "signal": "internal", "next": "A1_Q2" },
+        { "label": "I felt blocked by things outside my control",            "value": "external_blocked", "signal": "external", "next": "A1_Q2" },
+        { "label": "I found a workaround and kept moving",                   "value": "internal_adapt",   "signal": "internal", "next": "A1_Q2" },
+        { "label": "I waited to see if the situation would sort itself out", "value": "external_wait",    "signal": "external", "next": "A1_Q2" }
+      ],
+      "stores_as": "A1_Q1.answer",
+      "signal_axis": "locus"
+    },
+
+    "A1_Q2": {
+      "id": "A1_Q2",
+      "type": "question",
+      "axis": "locus",
+      "text": "Think of the moment today where you felt least in control. Looking back — was there a choice available to you, even a small one?",
+      "options": [
+        { "label": "Yes — I can see it now, even if I didn't then",          "value": "yes_hindsight",  "signal": "internal", "next": "A1_DECISION" },
+        { "label": "Maybe — but I'm not sure it would have changed anything", "value": "maybe_unsure",   "signal": "mixed",    "next": "A1_DECISION" },
+        { "label": "No — the situation was genuinely out of my hands",       "value": "no_external",    "signal": "external", "next": "A1_DECISION" }
+      ],
+      "stores_as": "A1_Q2.answer",
+      "signal_axis": "locus"
+    },
+
+    "A1_DECISION": {
+      "id": "A1_DECISION",
+      "type": "decision",
+      "axis": "locus",
+      "logic": "Sum locus signals from A1_Q1 and A1_Q2. If sum >= 1 → A1_R_INTERNAL. If sum <= -1 → A1_R_EXTERNAL. If sum == 0 → A1_R_EXTERNAL (default to reflection on agency).",
+      "branches": {
+        "internal": "A1_R_INTERNAL",
+        "external": "A1_R_EXTERNAL"
+      }
+    },
+
+    "A1_R_INTERNAL": {
+      "id": "A1_R_INTERNAL",
+      "type": "reflection",
+      "axis": "locus",
+      "text": "You noticed your hand on the wheel today — even when the road was rough.\n\nThat kind of awareness isn't passive. It's what makes adaptation possible. What you can name, you can navigate.",
+      "next": "A1_A2_BRIDGE"
+    },
+
+    "A1_R_EXTERNAL": {
+      "id": "A1_R_EXTERNAL",
+      "type": "reflection",
+      "axis": "locus",
+      "text": "Today felt like something that happened *to* you, more than something you moved *through*. That's an honest observation — not a verdict.\n\nOne question to sit with: was there any moment, however small, where a different choice was yours to make?",
+      "next": "A1_A2_BRIDGE"
+    },
+
+    "A1_A2_BRIDGE": {
+      "id": "A1_A2_BRIDGE",
+      "type": "bridge",
+      "axis": "locus_to_orientation",
+      "text": "Now let's shift the lens. From *how you responded* — to *what you brought*.",
+      "next": "A2_Q1"
+    },
+
+    "A2_Q1": {
+      "id": "A2_Q1",
+      "type": "question",
+      "axis": "orientation",
+      "text": "Which moment from today feels most like *you* when you look back at it?",
+      "options": [
+        { "label": "I helped someone with something that wasn't my job",                          "value": "helped_others",    "signal": "contribution", "next": "A2_Q2" },
+        { "label": "I made sure my own work was solid before thinking about anything else",       "value": "own_work_first",   "signal": "mixed",        "next": "A2_Q2" },
+        { "label": "I felt the effort I put in wasn't acknowledged the way it deserved to be",    "value": "unacknowledged",   "signal": "entitlement",  "next": "A2_Q2" },
+        { "label": "I did something extra without anyone asking or noticing",                      "value": "quiet_extra",      "signal": "contribution", "next": "A2_Q2" }
+      ],
+      "stores_as": "A2_Q1.answer",
+      "signal_axis": "orientation"
+    },
+
+    "A2_Q2": {
+      "id": "A2_Q2",
+      "type": "question",
+      "axis": "orientation",
+      "text": "At the end of today, what occupied your mind more?",
+      "options": [
+        { "label": "What I contributed — problems solved, people helped",                "value": "contrib_focus",   "signal": "contribution", "next": "A2_DECISION" },
+        { "label": "What I received — or didn't receive — in feedback, credit, support", "value": "receive_focus",   "signal": "entitlement",  "next": "A2_DECISION" },
+        { "label": "Both about equally",                                                 "value": "both_focus",      "signal": "mixed",        "next": "A2_DECISION" }
+      ],
+      "stores_as": "A2_Q2.answer",
+      "signal_axis": "orientation"
+    },
+
+    "A2_DECISION": {
+      "id": "A2_DECISION",
+      "type": "decision",
+      "axis": "orientation",
+      "logic": "Sum orientation signals from A2_Q1 and A2_Q2. If sum >= 1 → A2_R_CONTRIBUTION. Else → A2_R_ENTITLEMENT.",
+      "branches": {
+        "contribution": "A2_R_CONTRIBUTION",
+        "entitlement":  "A2_R_ENTITLEMENT"
+      }
+    },
+
+    "A2_R_CONTRIBUTION": {
+      "id": "A2_R_CONTRIBUTION",
+      "type": "reflection",
+      "axis": "orientation",
+      "text": "You gave something today that didn't require anyone to notice. That's not naivety — it's the kind of contribution that compounds quietly.\n\nPeople who operate this way don't just do good work. They raise the quality of the work around them.",
+      "next": "A2_A3_BRIDGE"
+    },
+
+    "A2_R_ENTITLEMENT": {
+      "id": "A2_R_ENTITLEMENT",
+      "type": "reflection",
+      "axis": "orientation",
+      "text": "Today your attention pulled toward what you were owed — credit, recognition, fairness. That's human, especially on hard days.\n\nA useful reframe: the days when recognition feels most absent are often the days when giving something freely has the largest effect on how *you* feel about the work.",
+      "next": "A2_A3_BRIDGE"
+    },
+
+    "A2_A3_BRIDGE": {
+      "id": "A2_A3_BRIDGE",
+      "type": "bridge",
+      "axis": "orientation_to_radius",
+      "text": "One last lens. You've looked at your agency, and what you gave. Now — who did today actually touch?",
+      "next": "A3_Q1"
+    },
+
+    "A3_Q1": {
+      "id": "A3_Q1",
+      "type": "question",
+      "axis": "radius",
+      "text": "When you picture today's biggest challenge — who else is in that picture?",
+      "options": [
+        { "label": "No one else — it was mine to carry alone",          "value": "self_only",        "signal": "self",      "next": "A3_Q2" },
+        { "label": "My team — we shared the weight",                    "value": "team",             "signal": "proximate", "next": "A3_Q2" },
+        { "label": "A specific colleague who had it harder than I did", "value": "colleague_harder", "signal": "other",     "next": "A3_Q2" },
+        { "label": "The customer or end-user we're ultimately serving", "value": "end_user",         "signal": "wide",      "next": "A3_Q2" }
+      ],
+      "stores_as": "A3_Q1.answer",
+      "signal_axis": "radius"
+    },
+
+    "A3_Q2": {
+      "id": "A3_Q2",
+      "type": "question",
+      "axis": "radius",
+      "text": "Did you do anything today — even something small — that made someone else's day a little easier?",
+      "options": [
+        { "label": "Yes, intentionally — I made time for it",                 "value": "yes_intent",    "signal": "wide",  "next": "A3_DECISION" },
+        { "label": "Yes, but it happened in passing, not by design",          "value": "yes_passive",   "signal": "proximate", "next": "A3_DECISION" },
+        { "label": "Not really — I was heads-down on my own work",            "value": "no_headsdown",  "signal": "self",  "next": "A3_DECISION" },
+        { "label": "I didn't think about it in those terms today",            "value": "unsure",         "signal": "self",  "next": "A3_DECISION" }
+      ],
+      "stores_as": "A3_Q2.answer",
+      "signal_axis": "radius"
+    },
+
+    "A3_DECISION": {
+      "id": "A3_DECISION",
+      "type": "decision",
+      "axis": "radius",
+      "logic": "Sum radius signals from A3_Q1 and A3_Q2. If sum >= 1 → A3_R_WIDE. Else → A3_R_NARROW.",
+      "branches": {
+        "wide":   "A3_R_WIDE",
+        "narrow": "A3_R_NARROW"
+      }
+    },
+
+    "A3_R_WIDE": {
+      "id": "A3_R_WIDE",
+      "type": "reflection",
+      "axis": "radius",
+      "text": "You held more than just your own corner today. You thought past yourself — to your team, your colleagues, or the people your work ultimately serves.\n\nMaslow called this self-transcendence: not the loss of self, but the expansion of what self cares about. That's not sacrifice. It's the direction in which meaning lives.",
+      "next": "SUMMARY_DECISION"
+    },
+
+    "A3_R_NARROW": {
+      "id": "A3_R_NARROW",
+      "type": "reflection",
+      "axis": "radius",
+      "text": "Today your frame stayed close — your tasks, your challenges, your experience of the day. Sometimes the work demands that. It's not selfishness.\n\nBut here's a small experiment for tomorrow: notice one moment where someone near you needs something small. See how that changes how the day feels from the inside.",
+      "next": "SUMMARY_DECISION"
+    },
+
+    "SUMMARY_DECISION": {
+      "id": "SUMMARY_DECISION",
+      "type": "decision",
+      "axis": null,
+      "logic": "Sum all axis scores. If total >= 4 → SUMMARY_VEC. If total >= 0 → SUMMARY_MID. If total < 0 → SUMMARY_EXT.",
+      "branches": {
+        "strong_positive": "SUMMARY_VEC",
+        "mixed":           "SUMMARY_MID",
+        "strong_negative": "SUMMARY_EXT"
+      }
+    },
+
+    "SUMMARY_VEC": {
+      "id": "SUMMARY_VEC",
+      "type": "summary",
+      "axis": null,
+      "text": "Today's shape:\n\n▸ You saw your agency — even where things were imperfect.\n▸ You gave something, without needing it recognized.\n▸ You held space for more than just your own experience.\n\nThat's not a perfect day. It's a directed one. The kind that compounds.\n\nClose the laptop. You showed up.",
+      "next": null
+    },
+
+    "SUMMARY_MID": {
+      "id": "SUMMARY_MID",
+      "type": "summary",
+      "axis": null,
+      "text": "Today's shape:\n\nSome moments of agency, some of drift. Some giving, some watching what you received. A frame that touched others at points, pulled inward at others.\n\nThat's an honest day. Most are. The question isn't whether today was perfect — it's whether tomorrow's version of you remembers what felt right in the moments that were.",
+      "next": null
+    },
+
+    "SUMMARY_EXT": {
+      "id": "SUMMARY_EXT",
+      "type": "summary",
+      "axis": null,
+      "text": "Today's shape:\n\nIt was a day where things felt beyond you — where the ledger felt unbalanced, where the frame stayed close.\n\nThat's worth naming. Not to judge it, but because you can't navigate from where you aren't. You know where today landed. That awareness — right now, at the end of the day — is not a small thing.\n\nTomorrow is a new path through the tree.",
+      "next": null
+    }
+
+  }
+}
